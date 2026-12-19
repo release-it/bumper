@@ -23,7 +23,6 @@ import { normalize } from 'verkit';
 import { Plugin } from 'release-it';
 import * as cheerio from 'cheerio';
 
-const noop = Promise.resolve();
 const isString = value => typeof value === 'string';
 const yamlSchema = CORE_SCHEMA.withTags(binaryTag, legacyMapTag, mergeTag, omapTag, pairsTag, setTag, timestampTag);
 
@@ -174,17 +173,51 @@ class Bumper extends Plugin {
       options.map(async out => {
         const { file, mimeType, path, consumeWholeFile, versionPrefix = '' } = parseFileOption(out);
         this.log.exec(`Writing version to ${file}`, isDryRun);
-        if (isDryRun) return noop;
 
         const type = getFileType(file, mimeType);
 
         let data;
+        let exists = true;
 
         try {
           data = readFileSync(file, 'utf8');
         } catch (error) {
+          if (isDryRun && error.code !== 'ENOENT') throw error;
+          exists = false;
           data = type === 'text' ? latestVersion : '{}';
         }
+
+        const save = async contents => {
+          if (!isDryRun) return writeFileSync(file, contents);
+          const before = exists ? data : '';
+          if (before === contents) return this.log.info(`No changes to ${file}`);
+          if (before.length + contents.length > 256 * 1024) return this.log.info(`Preview too large for ${file}`);
+
+          const [{ createPatch }, { patchCoordinates }] = await Promise.all([
+            import('diff'),
+            import('@mattbusel/throng-review/coordinates')
+          ]);
+          const diff = createPatch('manifest', before, contents, '', '', { context: 0, maxEditLength: 2000 });
+          if (!diff) return this.log.info(`Preview too large for ${file}`);
+
+          const edits = [];
+          let previous;
+          for (const row of patchCoordinates(diff)) {
+            if (row.type === 'context') continue;
+            const line = row.type === 'added' ? row.newLine : row.oldLine;
+            if (previous?.type === row.type && previous.end + 1 === line) {
+              previous.end = line;
+            } else {
+              previous = { type: row.type, start: line, end: line };
+              edits.push(previous);
+            }
+          }
+          const summary = edits
+            .slice(0, 6)
+            .map(({ type, start, end }) => (type === 'added' ? '+' : '-') + start + (start === end ? '' : '-' + end));
+          if (edits.length > 6) summary.push('...');
+          this.log.info(`Would edit ${file} at lines ${summary.join(', ')}`);
+        };
 
         const newline = detectNewline(data);
         const parsed = await parse(data, type);
@@ -196,13 +229,13 @@ class Bumper extends Plugin {
 
         switch (type) {
           case 'json':
-            return writeFileSync(file, JSON.stringify(parsed, null, indent) + '\n');
+            return save(JSON.stringify(parsed, null, indent) + '\n');
           case 'yaml':
-            return writeFileSync(file, dumpYaml(parsed, { indent: indent.length }));
+            return save(dumpYaml(parsed, { indent: indent.length }));
           case 'toml':
-            return writeFileSync(file, patch(data, parsed).replace(/(\r?\n)/g, newline));
+            return save(patch(data, parsed).replace(/(\r?\n)/g, newline));
           case 'ini':
-            return writeFileSync(file, ini.encode(parsed));
+            return save(ini.encode(parsed));
           case 'xml':
           case 'html':
             const element = parsed(path);
@@ -217,12 +250,12 @@ class Bumper extends Plugin {
             const previousContents = element.prop('outerHTML');
             element.text(version);
             const contents = data.replace(previousContents.trim(), element.prop('outerHTML').trim());
-            return writeFileSync(file, contents);
+            return save(contents);
           default:
             const escaped = (latestVersion || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const versionMatch = new RegExp(escaped, 'g');
             const write = parsed && !consumeWholeFile ? parsed.replace(versionMatch, version) : version + EOL;
-            return writeFileSync(file, write);
+            return save(write);
         }
       })
     );

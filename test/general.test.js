@@ -10,6 +10,8 @@ import { readFile, useTempFiles } from './globals/file-utils.js';
 useTempFiles({
   './bower.json': JSON_DATA,
   './dryrun.json': JSON_DATA,
+  './preview-invalid.json': '{',
+  './preview.txt': 'keep\n' + CURRENT_VERSION + '\nkeep\n',
   './foo.json': JSON_DATA,
   './foo.txt': `${CURRENT_VERSION}${EOL}`,
   './foo2.txt': `${CURRENT_VERSION}${EOL}`,
@@ -89,6 +91,26 @@ describe('release-it bumper', { concurrency: true }, () => {
     await runTasks(plugin);
     assert.equal(readFile('./package.json'), `{${EOL}  "version": "${NEW_VERSION}"${EOL}}${EOL}`);
     assert.equal(readFile('./pyproject.toml'), `[project]${EOL}version = "${NEW_VERSION}"${EOL}`);
+  });
+
+  it('previews the edited lines and preserves the original file', async () => {
+    const options = { 'dry-run': true, [NAMESPACE]: { in: './dryrun.json', out: './preview.txt' } };
+    const plugin = await factory(Bumper, { namespace: NAMESPACE, options });
+    const messages = [];
+    plugin.log.info = text => messages.push(text);
+    await runTasks(plugin);
+    assert.equal(readFile('./preview.txt'), 'keep\n' + CURRENT_VERSION + '\nkeep\n');
+    assert.ok(
+      messages.some(text => text === 'Would edit ./preview.txt at lines -2, +2'),
+      JSON.stringify(messages)
+    );
+  });
+
+  it('validates output files on dry runs without overwriting them', async () => {
+    const options = { 'dry-run': true, [NAMESPACE]: { in: './dryrun.json', out: './preview-invalid.json' } };
+    const plugin = await factory(Bumper, { namespace: NAMESPACE, options });
+    await assert.rejects(runTasks(plugin), SyntaxError);
+    assert.equal(readFile('./preview-invalid.json'), '{');
   });
 
   it('should not write in dry run', async () => {
