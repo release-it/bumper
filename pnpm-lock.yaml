@@ -17,12 +17,18 @@ importers:
       '@iarna/toml':
         specifier: ^3.0.0
         version: 3.0.0
+      '@mattbusel/throng-review':
+        specifier: git+https://github.com/Mattbusel/throng.git#fd6da3d9f99a845a6fd16a3b29255f2c13b6d314
+        version: https://codeload.github.com/Mattbusel/throng/tar.gz/fd6da3d9f99a845a6fd16a3b29255f2c13b6d314
       cheerio:
         specifier: ^1.2.0
         version: 1.2.0
       detect-indent:
         specifier: 7.0.2
         version: 7.0.2
+      diff:
+        specifier: ^8.0.4
+        version: 8.0.4
       fast-glob:
         specifier: ^3.3.3
         version: 3.3.3
@@ -203,6 +209,12 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
+
+  '@mattbusel/throng-review@https://codeload.github.com/Mattbusel/throng/tar.gz/fd6da3d9f99a845a6fd16a3b29255f2c13b6d314':
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/Mattbusel/throng/tar.gz/fd6da3d9f99a845a6fd16a3b29255f2c13b6d314}
+    version: 0.2.0
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -490,6 +502,10 @@ packages:
     resolution: {integrity: sha512-y+8xyqdGLL+6sh0tVeHcfP/QDd8gUgbasolJJpY7NgeQGSZ739bDtSiaiDgtoicy+mtYB81dKLxO9xRhCyIB3A==}
     engines: {node: '>=12.20'}
 
+  diff@8.0.4:
+    resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
+    engines: {node: '>=0.3.1'}
+
   diff@9.0.0:
     resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
     engines: {node: '>=0.3.1'}
@@ -605,6 +621,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   hosted-git-info@10.1.1:
     resolution: {integrity: sha512-DeOnSPAvOndYKfw075gt8yZzQ7S2hNztw34zBTfhIzLhmBTswIBg5/y+pqu/VD5cYWm5goAFTusDmUEmKZ0PEQ==}
@@ -1264,6 +1281,8 @@ snapshots:
 
   '@inquirer/type@4.1.1': {}
 
+  '@mattbusel/throng-review@https://codeload.github.com/Mattbusel/throng/tar.gz/fd6da3d9f99a845a6fd16a3b29255f2c13b6d314': {}
+
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
       '@nodelib/fs.stat': 2.0.5
@@ -1558,6 +1577,8 @@ snapshots:
   destr@2.0.5: {}
 
   detect-indent@7.0.2: {}
+
+  diff@8.0.4: {}
 
   diff@9.0.0: {}
 

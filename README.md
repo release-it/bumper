@@ -178,6 +178,16 @@ specified prefix to the bumped version:
 With the above configuration, if release-it determines the new version to be `1.0.0`, it'll be saved as `^1.0.0` in the
 targeted file.
 
+## Dry runs
+
+Run `release-it --dry-run` to preview the configured output files without writing them.
+Bumper parses and formats each file in memory, so malformed output or a missing selector can fail the dry run.
+For example, `Would edit ./VERSION at lines -2, +2` means line 2 would be replaced.
+Minus ranges refer to the original file and plus ranges to the proposed version. File contents stay out of the preview.
+
+The preview shows up to six ranges per file. It skips line details for more than 262,144 combined characters
+or more than 2,000 inserted and removed lines.
+
 ## Command-line
 
 Options for this plugin can be set from the command line. Some examples:
